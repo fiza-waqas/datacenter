@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Center Basics</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap">
+<style>
+:root{--ink:#16231f;--muted:#5e6d67;--paper:#f4f2eb;--white:#fbfaf6;--lime:#d8f26a;--green:#245346;--line:#ccd2ca;--deep:#16231f;--on-deep:#fbfaf6;--rack:#e9e8df;--accent:#245346;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#eef1ea;--muted:#9fb0a9;--paper:#101a17;--white:#18262216;--white:#1b2a25;--line:#33433d;--rack:#22332d;--accent:#d8f26a;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#eef1ea;--muted:#9fb0a9;--paper:#101a17;--white:#1b2a25;--line:#33433d;--rack:#22332d;--accent:#d8f26a;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-width:320px;background:var(--paper);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:'Manrope','DM Sans',system-ui,sans-serif}
+::selection{background:var(--lime);color:#16231f}
+.site-shell{min-height:100vh;overflow:hidden}
+.site-header{display:flex;width:min(1180px,calc(100% - 48px));height:88px;margin:0 auto;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:12px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;letter-spacing:-.02em}
+.brand-mark{display:grid;width:29px;height:29px;padding:5px;gap:2px;background:#245346}
+.brand-mark i{position:relative;display:block;border:1px solid rgba(255,255,255,.65)}
+.brand-mark i::after{position:absolute;top:2px;right:2px;width:2px;height:2px;background:var(--lime);content:''}
+nav{display:flex;align-items:center;gap:32px;color:var(--muted);font-size:13px;font-weight:500}
+nav a{transition:color .18s,transform .18s}
+nav a:hover{color:var(--ink);transform:translateY(-1px)}
+.hero{display:grid;width:min(1180px,calc(100% - 48px));min-height:670px;margin:0 auto;grid-template-columns:1.02fr .98fr;align-items:center;gap:76px}
+.hero-copy{max-width:610px;padding:82px 0 96px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:22px;color:var(--accent);font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.eyebrow::before{width:28px;height:2px;background:currentColor;content:''}
+h1{max-width:620px;font-size:clamp(52px,6.2vw,90px);font-weight:600;letter-spacing:-.065em;line-height:.95}
+.hero-summary{max-width:550px;margin-top:34px;font-size:clamp(20px,2vw,26px);letter-spacing:-.025em;line-height:1.42}
+.hero-detail{max-width:520px;margin-top:20px;color:var(--muted);font-size:15px;line-height:1.75}
+.text-link{display:inline-flex;margin-top:34px;align-items:center;gap:14px;border-bottom:1px solid var(--ink);padding-bottom:5px;font-size:14px;font-weight:600}
+.text-link span{transition:transform .18s}
+.text-link:hover span{transform:translateY(3px)}
+.rack-scene{position:relative;min-height:480px;background:linear-gradient(color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px);background-size:38px 38px}
+.rack{position:absolute;display:flex;flex-direction:column;border:3px solid var(--ink);background:var(--rack);box-shadow:12px 12px 0 rgba(36,83,70,.18)}
+.rack::before{position:absolute;right:-4px;bottom:-13px;left:-4px;height:10px;border:3px solid var(--ink);background:var(--lime);content:''}
+.rack-front{right:52px;bottom:56px;width:226px;height:354px;padding:18px;gap:11px}
+.rack-back{bottom:71px;left:16px;width:186px;height:300px;padding:15px;gap:10px;opacity:.72}
+.rack-unit{position:relative;flex:1;border:2px solid var(--ink);background:var(--white)}
+.rack-unit span{position:relative;display:inline-block;width:5px;height:5px;margin:17px 0 0 11px;border-radius:50%;background:#245346}
+.rack-unit span:nth-child(2){background:#9bb52f}
+.rack-unit i{position:absolute;top:18px;right:12px;width:38%;height:2px;background:var(--ink);box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 35%,transparent)}
+.signal{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 6px rgba(216,242,106,.2)}
+.signal::after{position:absolute;height:1px;background:var(--accent);content:'';transform-origin:left}
+.signal-one{top:40px;right:98px}.signal-one::after{top:4px;left:9px;width:80px;transform:rotate(35deg)}
+.signal-two{top:108px;left:8px}.signal-two::after{top:4px;left:8px;width:72px;transform:rotate(-18deg)}
+.signal-three{right:18px;bottom:98px}.signal-three::after{top:4px;right:8px;width:55px;transform:rotate(155deg)}
+.floor-line{position:absolute;right:5%;bottom:28px;left:5%;height:1px;background:var(--ink)}
+.floor-line-two{right:19%;bottom:15px;left:20%;opacity:.35}
+.definition-strip{display:grid;width:min(1180px,calc(100% - 48px));margin:0 auto 116px;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.definition-strip>div{padding:28px 34px 30px}
+.definition-strip>div+div{border-left:1px solid var(--line)}
+.definition-strip span{color:var(--accent);font-family:'Manrope',sans-serif;font-size:13px;font-weight:700}
+.definition-strip p{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.55}
+.impacts-section{padding:110px max(24px,calc((100% - 1180px)/2)) 120px;background:var(--deep);color:var(--on-deep)}
+.section-heading{display:grid;grid-template-columns:1fr 1.2fr .8fr;align-items:end;gap:52px}
+.section-heading .eyebrow{align-self:start;color:var(--lime)}
+.section-heading h2{font-size:clamp(38px,4.4vw,62px);font-weight:600;letter-spacing:-.055em;line-height:1.04}
+.section-heading>p:last-child{color:#aeb9b4;font-size:14px;line-height:1.7}
+.impact-grid{display:grid;margin-top:78px;grid-template-columns:repeat(3,1fr);border-top:1px solid #40504b;border-left:1px solid #40504b}
+.impact-item{min-height:278px;padding:28px 28px 34px;border-right:1px solid #40504b;border-bottom:1px solid #40504b;transition:background .18s}
+.impact-item:hover{background:#1d2e29}
+.impact-topline{display:flex;align-items:flex-start;justify-content:space-between}
+.impact-icon{display:grid;width:44px;height:44px;place-items:center;background:var(--lime);color:#16231f}
+.impact-icon svg{width:23px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.impact-number{color:#74807c;font-size:11px;letter-spacing:.12em}
+.impact-item h3{margin-top:38px;font-size:20px;font-weight:600;letter-spacing:-.025em}
+.impact-item p{max-width:290px;margin-top:12px;color:#aeb9b4;font-size:14px;line-height:1.65}
+.visualizations-section{padding:120px max(24px,calc((100% - 1180px)/2));background:var(--lime);color:#16231f}
+.virginia-results{border-top:1px solid rgba(22,35,31,.3);padding-top:70px}
+.results-heading{display:grid;grid-template-columns:1.35fr .65fr;align-items:end;gap:90px}
+.results-heading .eyebrow{margin-bottom:18px;color:#245346}
+.results-heading h2{max-width:720px;font-size:clamp(36px,4.4vw,60px);font-weight:600;letter-spacing:-.055em;line-height:1.04}
+.results-heading>p{max-width:380px;color:#43514c;font-size:14px;line-height:1.7}
+.chart-gallery{display:grid;margin-top:56px;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.chart-card{min-width:0;margin:0;border:1px solid rgba(22,35,31,.28);background:var(--white);color:var(--ink);transition:transform .18s,box-shadow .18s}
+.chart-card:hover{transform:translateY(-3px);box-shadow:8px 8px 0 rgba(22,35,31,.13)}
+.chart-card-featured{grid-column:1/-1}
+.chart-img{display:block;width:100%;height:auto;border-bottom:1px solid rgba(22,35,31,.14)}
+.chart-ph{display:grid;place-items:center;aspect-ratio:16/9;padding:24px;border-bottom:1px solid rgba(22,35,31,.14);background:repeating-linear-gradient(45deg,transparent 0 12px,color-mix(in srgb,var(--ink) 4%,transparent) 12px 13px);color:var(--muted);font-size:13px;line-height:1.6;text-align:center}
+.chart-card-featured .chart-ph{aspect-ratio:21/9}
+.chart-ph b{display:block;margin-bottom:6px;color:var(--ink);font-family:'Manrope',sans-serif}
+.chart-card figcaption{display:flex;min-height:62px;padding:16px 18px;align-items:center;gap:14px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:600}
+.chart-card figcaption span{color:var(--muted);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:500;letter-spacing:.1em}
+footer{display:flex;width:min(1180px,calc(100% - 48px));margin:0 auto;padding:28px 0 36px;justify-content:space-between;gap:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+footer p:first-child{color:var(--ink);font-weight:700}
+@media (max-width:900px){
+.hero{min-height:auto;grid-template-columns:1fr;gap:0}
+.hero-copy{padding-bottom:30px}
+.rack-scene{min-height:440px;margin-bottom:90px}
+.rack-front{right:18%}.rack-back{left:18%}
+.section-heading{grid-template-columns:1fr 1fr}
+.section-heading .eyebrow{grid-column:1/-1}
+.impact-grid{grid-template-columns:repeat(2,1fr)}
+.results-heading{grid-template-columns:1fr;gap:24px}}
+@media (max-width:640px){
+.site-header{width:calc(100% - 32px);height:72px}
+nav{display:none}
+.hero{width:calc(100% - 32px)}
+.hero-copy{padding-top:66px}
+h1{font-size:52px}
+.rack-scene{min-height:345px;margin-bottom:64px}
+.rack-front{right:18px;bottom:44px;width:165px;height:272px;padding:12px;gap:7px}
+.rack-back{bottom:57px;left:5px;width:140px;height:235px;padding:10px;gap:7px}
+.rack-unit span{width:4px;height:4px;margin:11px 0 0 8px}
+.rack-unit i{top:13px}
+.definition-strip{width:calc(100% - 32px);margin-bottom:72px;grid-template-columns:1fr}
+.definition-strip>div{padding:22px 0}
+.definition-strip>div+div{border-top:1px solid var(--line);border-left:0}
+.impacts-section,.visualizations-section{padding-top:78px;padding-bottom:82px}
+.section-heading{grid-template-columns:1fr;gap:24px}
+.impact-grid{margin-top:54px;grid-template-columns:1fr}
+.impact-item{min-height:245px}
+.virginia-results{padding-top:52px}
+.chart-gallery{margin-top:38px;grid-template-columns:1fr;gap:18px}
+.chart-card-featured{grid-column:1}
+.chart-card figcaption{min-height:56px}
+footer{width:calc(100% - 32px);flex-direction:column;gap:8px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}}
+
+[hidden]{display:none!important}
+.teaser-stats{display:grid;margin-top:56px;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(22,35,31,.3)}
+.teaser-stats div{padding:28px 24px 30px 0}
+.teaser-stats div+div{padding-left:28px;border-left:1px solid rgba(22,35,31,.3)}
+.teaser-stats strong{display:block;font-family:'Manrope',sans-serif;font-size:clamp(44px,6vw,84px);font-weight:600;letter-spacing:-.06em;line-height:1}
+.teaser-stats span{display:block;margin-top:10px;color:#43514c;font-size:13px}
+.visualizations-section .text-link{border-color:#16231f}
+.data-hero{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:78px 0 70px;display:grid;grid-template-columns:1.35fr .65fr;align-items:end;gap:90px}
+.data-hero h1{font-size:clamp(40px,5.4vw,76px)}
+.data-hero p:not(.eyebrow){color:var(--muted);font-size:15px;line-height:1.75}
+.data-hero .text-link{margin-top:22px}
+.cc-head{padding:22px 22px 6px}
+.cc-head h3{font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.cc-head p{margin-top:4px;color:var(--accent);font-family:'Manrope',sans-serif;font-size:13px;font-weight:700}
+.cc-body{padding:14px 22px 20px;border-bottom:1px solid rgba(22,35,31,.14)}
+.chart-card figcaption{min-height:0}
+.map-wrap{background:#fff;border-radius:2px}
+.map-wrap img{display:block;width:100%;height:auto}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted)}
+.key li{display:flex;align-items:center;gap:7px}
+.key i{width:11px;height:11px;border-radius:50%;flex:none}
+.bars{display:flex;align-items:flex-end;gap:4%;height:280px;border-bottom:1px solid var(--ink);background:repeating-linear-gradient(to top,color-mix(in srgb,var(--ink) 12%,transparent) 0 1px,transparent 1px 25%)}
+.col{display:flex;flex:1;height:100%;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+.col span{margin-bottom:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.col i{display:block;width:100%;min-height:3px}
+.labs{display:flex;gap:4%;margin-top:8px}
+.labs div{flex:1;min-width:0;color:var(--muted);font-size:12px;line-height:1.35;text-align:center}
+.labs em{display:block;margin-top:3px;font-size:10px;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.pie{display:block;width:min(240px,70%);margin:6px auto 14px}
+.lg{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:13px}
+.lg li{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:10px}
+.lg i{width:12px;height:12px}
+.lg span{color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:900px){.data-hero{grid-template-columns:1fr;gap:20px}}
+@media (max-width:640px){.data-hero{width:calc(100% - 32px);padding:56px 0 44px}.teaser-stats{grid-template-columns:1fr}.teaser-stats div+div{padding-left:0;border-left:0;border-top:1px solid rgba(22,35,31,.3)}.bars{height:240px}.col span{font-size:11px}.labs div{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="site-shell">
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="Data Center Basics home"><span class="brand-mark"><i></i><i></i><i></i></span><span>Data Center Basics</span></a>
+  <nav aria-label="Main navigation"><a href="#what">What they are</a><a href="#impacts">Impacts</a><a href="#data">The data</a></nav>
+</header>
+<main id="top">
+  <div id="view-home">
+  <section class="hero" id="what">
+    <div class="hero-copy">
+      <p class="eyebrow">The infrastructure behind the internet</p>
+      <h1>What is a data center?</h1>
+      <p class="hero-summary">A data center is a large building filled with computers that store, process, and move digital information.</p>
+      <p class="hero-detail">Every search, stream, online purchase, and cloud file relies on these facilities. They keep our digital lives running—but their physical footprint has real consequences.</p>
+      <a class="text-link" href="#impacts">Explore the impacts <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="rack-scene" aria-hidden="true">
+      <div class="signal signal-one"></div><div class="signal signal-two"></div><div class="signal signal-three"></div>
+      <div class="rack rack-back">
+        <div class="rack-unit"><span></span><span></span><i></i></div><div class="rack-unit"><span></span><span></span><i></i></div><div class="rack-unit"><span></span><span></span><i></i></div><div class="rack-unit"><span></span><span></span><i></i></div>
+      </div>
+      <div class="rack rack-front">
+        <div class="rack-unit"><span></span><span></span><i></i></div><div class="rack-unit"><span></span><span></span><i></i></div><div class="rack-unit"><span></span><span></span><i></i></div><div class="rack-unit"><span></span><span></span><i></i></div><div class="rack-unit"><span></span><span></span><i></i></div>
+      </div>
+      <div class="floor-line floor-line-one"></div><div class="floor-line floor-line-two"></div>
+    </div>
+  </section>
+
+  <section class="definition-strip" aria-label="How data centers work">
+    <div><span>Store</span><p>Servers hold websites, files, and digital records.</p></div>
+    <div><span>Process</span><p>Computers run applications and analyze information.</p></div>
+    <div><span>Connect</span><p>Networks deliver data to people around the world.</p></div>
+  </section>
+
+  <section class="impacts-section" id="impacts">
+    <div class="section-heading">
+      <p class="eyebrow">The local picture</p>
+      <h2>Digital convenience has physical impacts.</h2>
+      <p>The effects of a data center extend beyond its walls. Here are six concerns communities may face.</p>
+    </div>
+    <div class="impact-grid">
+      <article class="impact-item"><div class="impact-topline"><span class="impact-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5.8 13H11l-1 9 7.2-11H12l1-9Z"/></svg></span><span class="impact-number">01</span></div><h3>Electricity affordability</h3><p>High energy demand may contribute to higher electricity costs for households.</p></article>
+      <article class="impact-item"><div class="impact-topline"><span class="impact-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5S5.5 9.4 5.5 15a6.5 6.5 0 0 0 13 0C18.5 9.4 12 2.5 12 2.5Z"/><path d="M9 16.2c.4 1.3 1.4 2 3 2.3"/></svg></span><span class="impact-number">02</span></div><h3>Water resources</h3><p>Cooling systems can consume large amounts of water, putting pressure on local supplies.</p></article>
+      <article class="impact-item"><div class="impact-topline"><span class="impact-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h3l4 4V6L7 10H4v4Z"/><path d="M15 9.5c1.5 1.4 1.5 3.6 0 5M18 7c3 2.8 3 7.2 0 10"/></svg></span><span class="impact-number">03</span></div><h3>Health &amp; quality of life</h3><p>Noise, construction, and backup generators can disrupt nearby communities.</p></article>
+      <article class="impact-item"><div class="impact-topline"><span class="impact-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 6h6L7 7ZM17 7l-3 6h6l-3-6Z"/><path d="M8 21h8"/></svg></span><span class="impact-number">04</span></div><h3>Environmental justice</h3><p>Local communities may bear environmental burdens without receiving equal economic benefits.</p></article>
+      <article class="impact-item"><div class="impact-topline"><span class="impact-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.5c-1.3-.8-2-2-2-3.5 0-2.3 1.8-4 4-4s4 1.7 4 4-1.8 4-4 4c-.4 0-.8 0-1.2-.2L3 20l.8-3.4"/><path d="M12.8 14.8c.7.5 1.7.8 2.7.8.5 0 .9-.1 1.3-.2L20 18l-.9-4c1.2-.9 1.9-2.2 1.9-3.7C21 7.4 18.5 5 15.5 5c-2.7 0-4.9 1.8-5.4 4.2"/></svg></span><span class="impact-number">05</span></div><h3>Community participation</h3><p>Residents may lack meaningful input or transparency in development decisions.</p></article>
+      <article class="impact-item"><div class="impact-topline"><span class="impact-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M9 20v-6h6v6"/></svg></span><span class="impact-number">06</span></div><h3>Land use &amp; housing</h3><p>Large facilities consume land and can change surrounding neighborhoods.</p></article>
+    </div>
+  </section>
+
+  <section class="visualizations-section" id="numbers">
+    <div class="virginia-results">
+      <div class="results-heading">
+        <div><p class="eyebrow">Statistical findings</p><h2>What the Virginia data shows.</h2></div>
+        <p>Virginia hosts one of the densest concentrations of data centers anywhere. The numbers show where projects sit, how many are on the way, and how much power they need.</p>
+      </div>
+      <div class="teaser-stats">
+        <div><strong>807</strong><span>data center records in Virginia (2026)</span></div>
+        <div><strong>354</strong><span>already operating</span></div>
+        <div><strong>323</strong><span>more planned, plus 125 under construction</span></div>
+      </div>
+      <a class="text-link" href="#data" style="margin-top:36px">Explore all 8 visualizations <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  </div>
+
+  <div id="view-data" hidden>
+    <section class="data-hero">
+      <div><p class="eyebrow">Statistical findings</p><h1>What the Virginia data shows.</h1></div>
+      <div><p>Eight charts on where Virginia’s data centers are, who runs them, how much power they draw, and how large the next wave is likely to be.</p><a class="text-link" href="#top"><span aria-hidden="true">←</span> Back to the basics</a></div>
+    </section>
+    <section class="visualizations-section" style="padding-top:70px">
+      <div class="chart-gallery" id="gallery" style="margin-top:0"></div>
+    </section>
+  </div>
+</main>
+<footer><p>Data Center Basics</p><p>An educational resource on the infrastructure behind the internet.</p></footer>
+</div>
+<script>
+(function(){
+var C={bl:'#4e79a7',or:'#f28e2b',rd:'#e15759',tl:'#76b7b2',yl:'#edc948',gr:'#59a14f',br:'#9c755f',lg:'#8cd17d',t2:'#8abbb6'};
+var n=function(v){return v.toLocaleString('en-US')};
+var MAP='data:image/webp;base64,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';
+function bars(rows,max,fmt){
+  return '<div class="bars">'+rows.map(function(r){return '<div class="col"><span>'+fmt(r[1])+'</span><i style="height:'+(r[1]/max*100)+'%;background:'+r[2]+'"></i></div>'}).join('')+'</div>'+
+  '<div class="labs">'+rows.map(function(r){return '<div>'+r[0]+(r[3]?'<em>'+r[3]+'</em>':'')+'</div>'}).join('')+'</div>';
+}
+function pie(rows){
+  var sum=rows.reduce(function(t,r){return t+r[1]},0),a=-Math.PI/2,p='';
+  rows.forEach(function(r){var b=a+r[1]/sum*2*Math.PI,l=b-a>Math.PI?1:0;
+    p+='<path d="M100 100L'+(100+90*Math.cos(a)).toFixed(2)+' '+(100+90*Math.sin(a)).toFixed(2)+'A90 90 0 '+l+' 1 '+(100+90*Math.cos(b)).toFixed(2)+' '+(100+90*Math.sin(b)).toFixed(2)+'Z" fill="'+r[2]+'" stroke="var(--white)" stroke-width="2"/>';a=b});
+  return '<svg class="pie" viewBox="0 0 200 200" aria-hidden="true">'+p+'</svg><ul class="lg">'+rows.map(function(r){return '<li><i style="background:'+r[2]+'"></i><b>'+r[0]+'</b><span>'+n(r[1])+' MW · '+r[3]+'</span></li>'}).join('')+'</ul>';
+}
+var cards=[
+ {w:1,t:'Where Virginia’s data centers are',s:'Locations by development status',c:'Most recorded projects are concentrated in Northern Virginia',h:'<div class="map-wrap"><img src="'+MAP+'" alt="Map of Virginia with data center locations colored by status. Operating, planned, and under-construction sites cluster heavily in Northern Virginia, with scattered sites elsewhere."></div><ul class="key"><li><i style="background:'+C.or+'"></i>Operating</li><li><i style="background:'+C.rd+'"></i>Planned</li><li><i style="background:'+C.tl+'"></i>Under construction</li></ul>'},
+ {w:1,t:'Development status of Virginia data centers (2026)',s:'Total: 807 data center records',c:'Operating sites lead with 354 records, and 323 more are planned',d:[['Operating',354,C.or],['Planned',323,C.rd],['Under construction',125,C.tl],['Canceled',5,C.bl]],m:400,f:n},
+ {t:'Current (operating): top 5 companies by data centers',s:'Total: 237 data center records',c:'Amazon operates 118 of the 237 centers run by the top five',d:[['Amazon',118,C.bl],['Microsoft',40,C.or],['Digital Realty',32,C.gr],['QTS',27,C.tl],['Equinix',20,C.br]],m:140,f:n},
+ {t:'Future (planned & under construction): top 5 companies',s:'Total: 265 data center records',c:'Amazon holds 137 of the 265 future centers among the top five',d:[['Amazon',137,C.bl],['Peterson Companies',48,C.rd],['Stack Infrastructure',34,C.yl],['Microsoft',27,C.or],['QTS',19,C.tl]],m:160,f:n},
+ {t:'Current (operating): top 5 companies by power capacity',s:'Total power capacity: 11,752 MW',c:'Amazon accounts for nearly half of operating capacity among the top five',p:[['Amazon',5751,C.bl,'48.94%'],['Microsoft',1702,C.or,'14.48%'],['Digital Realty',2000,C.gr,'17.02%'],['QTS',1502,C.tl,'12.78%'],['CloudHQ',797,C.t2,'6.78%']]},
+ {t:'Future (planned & under construction): top 5 by power capacity',s:'Total power capacity: 20,371 MW',c:'Planned capacity from the top five is nearly double what operates today',p:[['Amazon',9318,C.bl,'45.74%'],['Peterson Companies',3475,C.rd,'17.06%'],['Tract',3300,C.lg,'16.20%'],['Stack Infrastructure',2293,C.yl,'11.26%'],['CloudHQ',1986,C.t2,'9.75%']]},
+ {t:'Average facility power capacity by status (MW)',s:'Current vs. future',c:'Planned facilities average more than twice the power of operating ones',d:[['Operating',49.32,C.or,'Current'],['Planned',109.63,C.rd,'Future'],['Under construction',76.62,C.tl,'Future']],m:120,f:function(v){return v.toFixed(2)+' MW'}},
+ {t:'Average building size by status (square feet)',s:'Current vs. future',c:'Planned buildings average more than twice the size of operating ones',d:[['Operating',211763,C.or,'Current'],['Planned',488177,C.rd,'Future'],['Under construction',327592,C.tl,'Future']],m:520000,f:n}
+];
+document.getElementById('gallery').innerHTML=cards.map(function(c,i){
+  var body=c.h||(c.p?pie(c.p):bars(c.d,c.m,c.f));
+  var lab=c.d?c.t+'. '+c.d.map(function(r){return r[0]+' '+c.f(r[1])}).join(', '):(c.p?c.t+'. '+c.p.map(function(r){return r[0]+' '+n(r[1])+' MW'}).join(', '):'');
+  return '<figure class="chart-card'+(c.w?' chart-card-featured':'')+'"><div class="cc-head"><h3>'+c.t+'</h3><p>'+c.s+'</p></div><div class="cc-body"'+(lab?' role="img" aria-label="'+lab+'"':'')+'>'+body+'</div><figcaption><span>0'+(i+1)+'</span>'+c.c+'</figcaption></figure>';
+}).join('');
+var H=document.getElementById('view-home'),D=document.getElementById('view-data');
+function route(){
+  var d=location.hash==='#data';H.hidden=d;D.hidden=!d;
+  document.title=d?'The Data | Data Center Basics':'Data Center Basics';
+  if(d){window.scrollTo(0,0);return}
+  var id=location.hash.slice(1),el=id&&document.getElementById(id);
+  if(el)el.scrollIntoView();else window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>
